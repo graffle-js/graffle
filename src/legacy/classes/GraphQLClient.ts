@@ -193,7 +193,15 @@ export class GraphQLClient {
       documentsOrOptions,
       requestHeaders,
     )
-    const { headers, excludeOperationName, ...fetchOptions } = this.requestConfig
+    const {
+      headers,
+      fetch = globalThis.fetch,
+      method = `POST`,
+      requestMiddleware,
+      responseMiddleware,
+      excludeOperationName,
+      ...fetchOptions
+    } = this.requestConfig
 
     if (batchRequestOptions.signal !== undefined) {
       fetchOptions.signal = batchRequestOptions.signal
@@ -221,14 +229,14 @@ export class GraphQLClient {
         ...HeadersInitToPlainObject(callOrIdentity(headers)),
         ...HeadersInitToPlainObject(batchRequestOptions.requestHeaders),
       },
-      fetch: this.requestConfig.fetch ?? globalThis.fetch,
-      method: this.requestConfig.method || `POST`,
+      fetch,
+      method,
       fetchOptions,
-      middleware: this.requestConfig.requestMiddleware,
+      middleware: requestMiddleware,
     })
 
-    if (this.requestConfig.responseMiddleware) {
-      await this.requestConfig.responseMiddleware(response, {
+    if (responseMiddleware) {
+      await responseMiddleware(response, {
         operationName: undefined,
         variables,
         url: this.url,
