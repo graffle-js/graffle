@@ -22,3 +22,22 @@ test(`mutation forces a POST method even if input wants GET for query`, async ()
   await client.request(document)
   expect(fetch.mock.calls.length).toBe(1)
 })
+
+test(`batch with a mutation forces a POST method even if input wants GET`, async () => {
+  const fetch = vitest.fn().mockImplementation((url: string, init: RequestInit) => {
+    // Like a real fetch, this throws "Request with GET/HEAD method cannot have body." for a GET with a body.
+    new Request(url, init)
+    expect(init.method).toBe(`POST`)
+    expect(init).not.toHaveProperty(`fetch`)
+    return new Response(JSON.stringify([{ data: { a: { result: `ok` } } }, { data: { a: { result: `ok` } } }]), {
+      headers: new Headers({ [CONTENT_TYPE_HEADER]: `application/json; charset=utf-8` }),
+      status: statusCodes.success,
+    })
+  })
+  const client = new GraphQLClient(`https://foobar`, { fetch, method: `GET` })
+  await client.batchRequests([
+    { document: `{ a { result } }` },
+    { document: `mutation { a { result } }` },
+  ])
+  expect(fetch.mock.calls.length).toBe(1)
+})
