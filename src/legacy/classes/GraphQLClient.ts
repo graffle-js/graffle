@@ -82,7 +82,7 @@ export class GraphQLClient {
     if (responseMiddleware) {
       await responseMiddleware(response, {
         operationName: document.operationName,
-        variables,
+        variables: rawRequestOptions.variables,
         url: this.url,
       })
     }
