@@ -140,6 +140,22 @@ describe(`middleware`, () => {
         })
       })
 
+      it(`rawRequest with options`, async () => {
+        await client.rawRequest({
+          query: `query x($foo: String) { foo(foo: $foo) }`,
+          variables: { foo: `bar` },
+        })
+        expect(responseMiddleware).toBeCalledTimes(1)
+
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        const [_, res] = responseMiddleware.mock.calls[0]
+        expect(res).toMatchObject({
+          operationName: `x`,
+          url: ctx.url,
+          variables: { foo: `bar` },
+        })
+      })
+
       it(`batchRequests`, async () => {
         await client.batchRequests([
           {
