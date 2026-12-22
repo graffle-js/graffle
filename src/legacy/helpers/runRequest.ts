@@ -2,12 +2,7 @@ import { ACCEPT_HEADER, CONTENT_TYPE_GQL, CONTENT_TYPE_HEADER, CONTENT_TYPE_JSON
 import { casesExhausted, uppercase, zip } from '../../lib/prelude.js'
 import { ClientError } from '../classes/ClientError.js'
 import type { GraphQLExecutionResultSingle } from '../lib/graphql.js'
-import {
-  cleanQuery,
-  isGraphQLContentType,
-  isRequestResultHaveErrors,
-  parseGraphQLExecutionResult,
-} from '../lib/graphql.js'
+import { isGraphQLContentType, isRequestResultHaveErrors, parseGraphQLExecutionResult } from '../lib/graphql.js'
 import { defaultJsonSerializer } from './defaultJsonSerializer.js'
 import type {
   BatchVariables,
@@ -244,7 +239,7 @@ const buildQueryParams = (params: Input): URLSearchParams => {
   const searchParams = new URLSearchParams()
   switch (params.request._tag) {
     case `Single`: {
-      searchParams.append(`query`, cleanQuery(params.request.document.expression))
+      searchParams.append(`query`, params.request.document.expression)
       if (params.request.variables) {
         searchParams.append(`variables`, $jsonSerializer.stringify(params.request.variables))
       }
@@ -255,8 +250,7 @@ const buildQueryParams = (params: Input): URLSearchParams => {
     }
     case `Batch`: {
       const variablesSerialized = params.request.variables?.map((v) => $jsonSerializer.stringify(v)) ?? []
-      const queriesCleaned = params.request.query.map(cleanQuery)
-      const payload = zip(queriesCleaned, variablesSerialized).map(([query, variables]) => ({
+      const payload = zip(params.request.query, variablesSerialized).map(([query, variables]) => ({
         query,
         variables,
       }))
