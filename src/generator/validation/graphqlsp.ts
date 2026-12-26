@@ -2,6 +2,7 @@ import { FileSystem } from '@effect/platform'
 import type { PlatformError } from '@effect/platform/Error'
 import { Fs } from '@wollybeard/kit'
 import { Effect } from 'effect'
+import { parse, type ParseError } from 'jsonc-parser'
 import { Config } from '../config/_.js'
 
 /**
@@ -91,19 +92,10 @@ To disable this check: set lint.missingGraphqlSP: false in graffle.config.ts
       return
     }
 
-    const tsconfigContent = tsconfigContentResult.right
-
-    // Parse JSON (with comments support via simple regex strip)
-    let tsconfig: any
-    try {
-      // Remove comments (simple approach - good enough for most tsconfigs)
-      const jsonWithoutComments = tsconfigContent
-        .replace(/\/\/.*$/gm, '') // Remove single-line comments
-        .replace(/\/\*[\s\S]*?\*\//g, '') // Remove multi-line comments
-
-      tsconfig = JSON.parse(jsonWithoutComments)
-    } catch {
-      console.warn(`Could not parse tsconfig.json (may contain syntax not supported by simple parser)`)
+    const errors: ParseError[] = []
+    const tsconfig = parse(tsconfigContentResult.right, errors, { allowTrailingComma: true })
+    if (errors.length > 0) {
+      console.warn(`Could not parse tsconfig.json`)
       return
     }
 

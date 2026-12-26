@@ -113,6 +113,7 @@
     "@graphql-typed-document-node/core": "^3.2.0",
     "@wollybeard/kit": "^0.107.0",
     "es-toolkit": "^1.43.0",
+    "jsonc-parser": "^3.3.1",
     "type-fest": "^5.3.1"
   },
   "peerDependencies": {
